@@ -133,8 +133,7 @@ pub fn (mut app App) version(mut ctx Context) veb.Result {
 	return ctx.text(app.published_version())
 }
 
-// The download button follows the release that /version announces. vox2's
-// deploy.vsh uploads Vox-<version>-arm64.dmg before it publishes the version.
+// The download button follows the release that /version announces.
 @['/download/macos'; get; head]
 pub fn (mut app App) download_macos(mut ctx Context) veb.Result {
 	ctx.set_header(.cache_control, 'no-store')
@@ -148,7 +147,10 @@ pub fn (mut app App) download_macos(mut ctx Context) veb.Result {
 }
 
 fn dmg_name(version string) string {
-	return 'Vox-${version}-arm64.dmg'
+	if version in ['0.1.0', '0.1.1', '0.1.2', '0.1.3', '0.1.4'] {
+		return 'Vox-${version}-arm64.dmg'
+	}
+	return 'Vox-${version}-macos-arm64.dmg'
 }
 
 // Linux downloads follow the same published release as macOS.

@@ -102,6 +102,15 @@ fn test_macos_download_follows_the_published_release() {
 		assert (ctx.res.header.get(.location) or { '' }) == 'https://github.com/vox-browser/vox/releases/download/0.1.1/Vox-0.1.1-arm64.dmg'
 		assert (ctx.res.header.get(.cache_control) or { '' }) == 'no-store'
 	}
+	for version in ['0.1.5', '0.1.6'] {
+		os.write_file(path, version + '\n')!
+		ctx := veb.render_request[App, Context](mut published, http.Request{
+			method: .head
+			url:    '/download/macos'
+		})!
+		assert ctx.res.status() == .found
+		assert (ctx.res.header.get(.location) or { '' }) == '${releases_url}/download/${version}/Vox-${version}-macos-arm64.dmg'
+	}
 }
 
 fn test_macos_download_button_shows_the_published_dmg_size() {
